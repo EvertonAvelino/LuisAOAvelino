@@ -187,6 +187,17 @@
             background-color: #444;
         }
 
+        .seletor-velha {
+            width: auto;
+            margin: 0 0 10px;
+            padding: 8px;
+            border: 2px solid #555;
+            border-radius: 8px;
+            background-color: #222;
+            color: #fff;
+            font-size: 1rem;
+        }
+
         /* JOKENPÔ */
         .botoes-jokenpo {
             display: flex;
@@ -290,7 +301,12 @@
         <!-- JOGO 3: JOGO DA VELHA -->
         <div class="jogo">
             <h2 class="titulo">❌ Jogo da Velha ⭕</h2>
-            <p class="descricao">Desafie um amigo localmente!</p>
+            <p class="descricao">Jogue com um amigo ou desafie a CPU!</p>
+            <label for="modoVelha">Modo de jogo:</label>
+            <select id="modoVelha" class="seletor-velha" onchange="alterarModoVelha()">
+                <option value="amigo">Dois jogadores</option>
+                <option value="cpu">Contra a CPU</option>
+            </select>
 
             <div class="tabuleiro-velha" id="tabuleiroVelha">
                 <div class="celula-velha" onclick="jogarVelha(0)"></div>
@@ -501,6 +517,7 @@
         let tabuleiroVelhaState = ["", "", "", "", "", "", "", "", ""];
         let jogadorAtualVelha = "X";
         let jogoVelhaAtivo = true;
+        let modoVelha = "amigo";
 
         const combinacoesVitoria = [
             [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -509,8 +526,16 @@
         ];
 
         function jogarVelha(index) {
-            if (tabuleiroVelhaState[index] !== "" || !jogoVelhaAtivo) return;
+            if (tabuleiroVelhaState[index] !== "" || !jogoVelhaAtivo ||
+                (modoVelha === "cpu" && jogadorAtualVelha === "O")) return;
 
+            registrarJogadaVelha(index);
+            if (jogoVelhaAtivo && modoVelha === "cpu" && jogadorAtualVelha === "O") {
+                jogarCpuVelha();
+            }
+        }
+
+        function registrarJogadaVelha(index) {
             tabuleiroVelhaState[index] = jogadorAtualVelha;
             const celulas = document.querySelectorAll(".celula-velha");
             celulas[index].textContent = jogadorAtualVelha;
@@ -529,13 +554,71 @@
             }
 
             jogadorAtualVelha = jogadorAtualVelha === "X" ? "O" : "X";
-            document.getElementById("mensagemVelha").textContent = `Vez do jogador: ${jogadorAtualVelha}`;
+            atualizarMensagemVelha();
         }
 
-        function checarVitoriaVelha() {
-            return combinacoesVitoria.some(comb => {
-                return comb.every(i => tabuleiroVelhaState[i] === jogadorAtualVelha);
+        function jogarCpuVelha() {
+            const jogadasDisponiveis = tabuleiroVelhaState
+                .map((celula, index) => celula === "" ? index : null)
+                .filter(index => index !== null);
+            let melhorJogada = jogadasDisponiveis[0];
+            let melhorPontuacao = -Infinity;
+
+            jogadasDisponiveis.forEach(index => {
+                tabuleiroVelhaState[index] = "O";
+                const pontuacao = avaliarTabuleiroVelha(tabuleiroVelhaState, "X", 0);
+                tabuleiroVelhaState[index] = "";
+
+                if (pontuacao > melhorPontuacao) {
+                    melhorPontuacao = pontuacao;
+                    melhorJogada = index;
+                }
             });
+
+            registrarJogadaVelha(melhorJogada);
+        }
+
+        function avaliarTabuleiroVelha(tabuleiro, jogador, profundidade) {
+            if (checarVitoriaVelha(tabuleiro, "O")) return 10 - profundidade;
+            if (checarVitoriaVelha(tabuleiro, "X")) return profundidade - 10;
+
+            const jogadasDisponiveis = tabuleiro
+                .map((celula, index) => celula === "" ? index : null)
+                .filter(index => index !== null);
+            if (jogadasDisponiveis.length === 0) return 0;
+
+            const pontuacoes = jogadasDisponiveis.map(index => {
+                tabuleiro[index] = jogador;
+                const pontuacao = avaliarTabuleiroVelha(
+                    tabuleiro,
+                    jogador === "O" ? "X" : "O",
+                    profundidade + 1
+                );
+                tabuleiro[index] = "";
+                return pontuacao;
+            });
+
+            return jogador === "O" ? Math.max(...pontuacoes) : Math.min(...pontuacoes);
+        }
+
+        function checarVitoriaVelha(tabuleiro = tabuleiroVelhaState, jogador = jogadorAtualVelha) {
+            return combinacoesVitoria.some(comb => {
+                return comb.every(i => tabuleiro[i] === jogador);
+            });
+        }
+
+        function alterarModoVelha() {
+            modoVelha = document.getElementById("modoVelha").value;
+            novoJogoVelha();
+        }
+
+        function atualizarMensagemVelha() {
+            const mensagem = modoVelha === "cpu" && jogadorAtualVelha === "X"
+                ? "Sua vez (X)"
+                : modoVelha === "cpu"
+                    ? "Vez da CPU (O)"
+                    : `Vez do jogador: ${jogadorAtualVelha}`;
+            document.getElementById("mensagemVelha").textContent = mensagem;
         }
 
         function novoJogoVelha() {
@@ -546,8 +629,9 @@
             const celulas = document.querySelectorAll(".celula-velha");
             celulas.forEach(c => {
                 c.textContent = "";
+                c.style.color = "";
             });
-            document.getElementById("mensagemVelha").textContent = "Vez do jogador: X";
+            atualizarMensagemVelha();
         }
 
         // ============================================
