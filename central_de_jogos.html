@@ -561,6 +561,14 @@
             const jogadasDisponiveis = tabuleiroVelhaState
                 .map((celula, index) => celula === "" ? index : null)
                 .filter(index => index !== null);
+            if (Math.random() < 0.7) {
+                const jogadaAleatoria = jogadasDisponiveis[
+                    Math.floor(Math.random() * jogadasDisponiveis.length)
+                ];
+                registrarJogadaVelha(jogadaAleatoria);
+                return;
+            }
+
             let melhorJogada = jogadasDisponiveis[0];
             let melhorPontuacao = -Infinity;
 
