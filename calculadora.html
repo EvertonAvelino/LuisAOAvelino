@@ -1,232 +1,179 @@
-<<!DOCTYPE html>
-	<html lang="pt-BR">
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Simulador de Caminhão</title>
 
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width,initial-scale=1" />
-		<title>Calculadora Estilosa</title>
-		<style>
-			* {
-				box-sizing: border-box;
-				margin: 0;
-				padding: 0;
-			}
+<style>
+body {
+    margin:0;
+    background:black;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+}
 
-			html,
-			body {
-				height: 100%;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				background: #e0e5ec;
-				font-family: 'Segoe UI', sans-serif;
-			}
+#ui {
+    position:absolute;
+    top:10px;
+    left:10px;
+    z-index:10;
+}
 
-			.calculator {
-				background: #006aff;
-				border-radius: 20px;
-				box-shadow: 8px 8px 16px #03e70f, -8px -8px 16px #ff0000;
-				padding: 20px;
-				width: 320px;
-			}
+select, input {
+    margin:5px;
+    padding:5px;
+}
 
-			.display {
-				background: #e92222;
-				border-radius: 12px;
-				padding: 20px;
-				margin-bottom: 15px;
-				font-size: 2rem;
-				text-align: right;
-				color: #333;
-				box-shadow: inset 4px 4px 8px #a3b1c6, inset -4px -4px 8px #ffffff;
-				overflow-x: auto;
-			}
+canvas {
+    display:block;
+    margin:auto;
+    background:#222;
+}
+</style>
+</head>
 
-			.keys {
-				display: grid;
-				grid-template-columns: repeat(4, 1fr);
-				gap: 15px;
-			}
+<body>
 
-			.key {
-				padding: 20px;
-				font-size: 1.2rem;
-				border-radius: 12px;
-				border: none;
-				background: #e0e5ec;
-				box-shadow: 4px 4px 8px #a3b1c6, -4px -4px 8px #ffffff;
-				cursor: pointer;
-				transition: transform .1s;
-				user-select: none;
-			}
+<div id="ui">
+    <div>🚛 Personalização</div>
+    Cor: <input type="color" id="cor" value="#00ff00"><br>
+    LED: 
+    <select id="led">
+        <option value="blue">Azul</option>
+        <option value="red">Vermelho</option>
+        <option value="green">Verde</option>
+    </select><br>
+    <button onclick="aplicar()">Aplicar</button>
+</div>
 
-			.key:active {
-				transform: scale(0.96);
-			}
+<canvas id="game" width="800" height="500"></canvas>
 
-			.key.oper {
-				color: #f57c00;
-			}
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
 
-			.key.func {
-				color: #1976d2;
-			}
+// 🚛 NOVO SISTEMA DE FÍSICA
+let truck = {
+    x: 400,
+    speed: 0,
+    maxSpeed: 8,
+    acceleration: 0.2,
+    friction: 0.97,
+    brakePower: 0.4,
+    gear: 1,
+    color: "#00ff00",
+    led: "blue"
+};
 
-			.equal {
-				grid-row: span 2;
-				background: #ff7043;
-				color: white;
-				box-shadow: 4px 4px 8px #c63f17, -4px -4px 8px #ff9a72;
-			}
+let keys = {};
 
-			.zero {
-				grid-column: span 2;
-			}
-		</style>
-	</head>
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
 
-	<body>
-		<div class="calculator">
-			<div class="display" id="display">0</div>
-			<div class="keys">
-				<button class="key func" data-action="clear">AC</button>
-				<button class="key func" data-action="back">←</button>
-				<button class="key oper" data-action="divide">÷</button>
-				<button class="key oper" data-action="multiply">×</button>
+function aplicar(){
+    truck.color = document.getElementById("cor").value;
+    truck.led = document.getElementById("led").value;
+}
 
-				<button class="key" data-number="7">7</button>
-				<button class="key" data-number="8">8</button>
-				<button class="key" data-number="9">9</button>
-				<button class="key oper" data-action="subtract">−</button>
+// 🛣️ ESTRADA
+function drawRoad(){
+    ctx.fillStyle="#555";
+    ctx.fillRect(200,0,400,500);
 
-				<button class="key" data-number="4">4</button>
-				<button class="key" data-number="5">5</button>
-				<button class="key" data-number="6">6</button>
-				<button class="key oper" data-action="add">+</button>
+    ctx.strokeStyle="white";
+    ctx.lineWidth=4;
+    for(let i=0;i<500;i+=40){
+        ctx.beginPath();
+        ctx.moveTo(400, i);
+        ctx.lineTo(400, i+20);
+        ctx.stroke();
+    }
+}
 
-				<button class="key" data-number="1">1</button>
-				<button class="key" data-number="2">2</button>
-				<button class="key" data-number="3">3</button>
-				<button class="key equal" data-action="calculate">=</button>
+// 🚛 CAMINHÃO
+function drawTruck(){
+    ctx.fillStyle=truck.color;
+    ctx.fillRect(truck.x-40,350,80,100);
 
-				<button class="key zero" data-number="0">0</button>
-				<button class="key" data-action="decimal">.</button>
-			</div>
-		</div>
+    ctx.fillStyle="black";
+    ctx.fillRect(truck.x-50,420,20,40);
+    ctx.fillRect(truck.x+30,420,20,40);
 
-		<script>
-			const display = document.getElementById('display');
-			let current = '0';
-			let previous = '';
-			let op = null;
-			let shouldResetCurrent = false; // flag para saber se deve resetar current no próximo número
+    ctx.fillStyle=truck.led;
+    ctx.fillRect(truck.x-20,350,40,10);
+}
 
-			function updateDisplay() {
-				display.textContent = current;
-			}
+// 🎮 INTERIOR + VELOCÍMETRO
+function drawInterior(){
+    ctx.fillStyle="#111";
+    ctx.fillRect(0,400,800,100);
 
-			function handleNumber(num) {
-				if (current === '0' || shouldResetCurrent) {
-					current = num;
-					shouldResetCurrent = false;
-				} else {
-					current += num;
-				}
-			}
+    // volante
+    ctx.strokeStyle="white";
+    ctx.lineWidth=5;
+    ctx.beginPath();
+    ctx.arc(400,450,40,0,Math.PI*2);
+    ctx.stroke();
 
-			function handleDecimal() {
-				if (shouldResetCurrent) {
-					current = '0.';
-					shouldResetCurrent = false;
-				} else if (!current.includes('.')) {
-					current += '.';
-				}
-			}
+    // velocímetro
+    ctx.fillStyle="white";
+    ctx.font="18px Arial";
+    ctx.fillText("Velocidade: " + Math.floor(truck.speed * 20) + " km/h", 20, 440);
+    ctx.fillText("Marcha: " + truck.gear, 20, 470);
+}
 
-			function handleOperator(nextOp) {
-				if (op !== null && !shouldResetCurrent) {
-					// se já tinha uma operação e o current não foi resetado, calcula antes
-					current = evaluate();
-					if (current === 'Erro') {
-						clearAll();
-						updateDisplay();
-						return;
-					}
-				}
-				previous = current;
-				op = nextOp;
-				shouldResetCurrent = true; // no próximo número, resetar current
-			}
+// ⚙️ NOVA FÍSICA
+function update(){
 
-			function evaluate() {
-				const a = parseFloat(previous);
-				const b = parseFloat(current);
-				if (isNaN(a) || isNaN(b)) return 'Erro';
-				let result;
-				switch (op) {
-					case 'add':
-						result = a + b;
-						break;
-					case 'subtract':
-						result = a - b;
-						break;
-					case 'multiply':
-						result = a * b;
-						break;
-					case 'divide':
-						if (b === 0) return 'Erro';
-						result = a / b;
-						break;
-					default:
-						return 'Erro';
-				}
-				return String(result);
-			}
+    // ACELERAR
+    if(keys["ArrowUp"]){
+        truck.speed += truck.acceleration;
+    }
 
-			function clearAll() {
-				current = '0';
-				previous = '';
-				op = null;
-				shouldResetCurrent = false;
-			}
+    // FREAR
+    if(keys["ArrowDown"]){
+        truck.speed -= truck.brakePower;
+    }
 
-			function backspace() {
-				if (shouldResetCurrent) return; // não faz nada se precisa resetar
-				if (current.length > 1) {
-					current = current.slice(0, -1);
-				} else {
-					current = '0';
-				}
-			}
+    // LIMITE
+    if(truck.speed > truck.maxSpeed) truck.speed = truck.maxSpeed;
+    if(truck.speed < -3) truck.speed = -3;
 
-			document.querySelector('.keys').addEventListener('click', e => {
-				const { number, action } = e.target.dataset;
-				if (!e.target.classList.contains('key')) return;
+    // INÉRCIA
+    truck.speed *= truck.friction;
 
-				if (number) {
-					handleNumber(number);
-				} else if (action === 'decimal') {
-					handleDecimal();
-				} else if (['add', 'subtract', 'multiply', 'divide'].includes(action)) {
-					handleOperator(action);
-				} else if (action === 'calculate') {
-					if (op && previous !== '') {
-						current = evaluate();
-						previous = '';
-						op = null;
-						shouldResetCurrent = true;
-					}
-				} else if (action === 'clear') {
-					clearAll();
-				} else if (action === 'back') {
-					backspace();
-				}
-				updateDisplay();
-			});
+    // DIREÇÃO MAIS DIFÍCIL EM ALTA VELOCIDADE
+    let controle = 5 - (truck.speed * 0.3);
+    if(controle < 2) controle = 2;
 
-			updateDisplay();
+    if(keys["ArrowLeft"]) truck.x -= controle;
+    if(keys["ArrowRight"]) truck.x += controle;
 
-		</script>
-	</body>
+    truck.x = Math.max(240, Math.min(560, truck.x));
 
-	</html>
+    // MARCHAS
+    if(truck.speed < 2) truck.gear = 1;
+    else if(truck.speed < 4) truck.gear = 2;
+    else if(truck.speed < 6) truck.gear = 3;
+    else truck.gear = 4;
+}
+
+// 🔄 LOOP
+function game(){
+    ctx.clearRect(0,0,800,500);
+
+    drawRoad();
+    drawTruck();
+    drawInterior();
+
+    update();
+
+    requestAnimationFrame(game);
+}
+
+game();
+</script>
+
+</body>
+</html>
