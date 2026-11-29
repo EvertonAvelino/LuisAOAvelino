@@ -2,52 +2,667 @@
 <html lang="pt-BR">
 
 <head>
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<title>Página Inicial</title>
-	<style>
-		body {
-			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-			background: #e0e5ec;
-			height: 100vh;
-			margin: 0;
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			flex-direction: column;
-			gap: 20px;
-		}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Jogos</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-		h1 {
-			color: #006aff;
-			margin-bottom: 40px;
-		}
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            padding: 20px;
+            min-height: 100vh;
+        }
 
-		.btn {
-			background: #006aff;
-			color: white;
-			border: none;
-			padding: 15px 30px;
-			border-radius: 10px;
-			font-size: 1.2rem;
-			cursor: pointer;
-			box-shadow: 6px 6px 12px #0051cc, -6px -6px 12px #1579ff;
-			transition: background-color 0.3s ease;
-			text-decoration: none;
-			display: inline-block;
-		}
+        h1 {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+            color: #00f2fe;
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
 
-		.btn:hover {
-			background-color: #004fcc;
-		}
-	</style>
+        p.subtitulo {
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        .container-jogos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .jogo {
+            background-color: #333333;
+            width: 380px;
+            max-width: 100%;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .jogo:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .titulo {
+            color: #00f2fe;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .descricao {
+            font-size: 0.95rem;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        input {
+            padding: 10px;
+            font-size: 18px;
+            width: 120px;
+            border-radius: 8px;
+            border: 2px solid #555;
+            background-color: #222;
+            color: #fff;
+            text-align: center;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        input:focus {
+            border-color: #00f2fe;
+        }
+
+        button {
+            padding: 10px 18px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            background-color: #00f2fe;
+            color: #111;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #4facfe;
+            transform: scale(1.03);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-reset {
+            background-color: #444;
+            color: #fff;
+            margin-top: 15px;
+        }
+
+        .btn-reset:hover {
+            background-color: #666;
+        }
+
+        /* Feedback text */
+        .msg-resultado {
+            margin-top: 12px;
+            font-size: 1rem;
+            min-height: 24px;
+            font-weight: bold;
+            color: #ffdd57;
+        }
+
+        /* JOGO DA FORCA */
+        #palavra {
+            font-size: 28px;
+            letter-spacing: 6px;
+            margin: 15px 0;
+            font-weight: bold;
+            color: #4facfe;
+            word-break: break-all;
+        }
+
+        #letras {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+            max-width: 320px;
+        }
+
+        .letra {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            margin: 2px;
+            font-size: 14px;
+            background-color: #444;
+            color: #fff;
+        }
+
+        /* JOGO DA VELHA */
+        .tabuleiro-velha {
+            display: grid;
+            grid-template-columns: repeat(3, 70px);
+            grid-gap: 8px;
+            margin: 15px 0;
+        }
+
+        .celula-velha {
+            width: 70px;
+            height: 70px;
+            background-color: #222;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .celula-velha:hover {
+            background-color: #444;
+        }
+
+        /* JOKENPÔ */
+        .botoes-jokenpo {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .btn-jokenpo {
+            font-size: 1.8rem;
+            padding: 12px 16px;
+            background-color: #222;
+            border: 2px solid #444;
+        }
+
+        .btn-jokenpo:hover {
+            background-color: #444;
+            border-color: #00f2fe;
+        }
+
+        .placar-jokenpo {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        /* JOGO DA MEMÓRIA */
+        .tabuleiro-memoria {
+            display: grid;
+            grid-template-columns: repeat(4, 60px);
+            grid-gap: 8px;
+            margin: 15px 0;
+        }
+
+        .carta-memoria {
+            width: 60px;
+            height: 60px;
+            background-color: #222;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.3s ease, background-color 0.3s;
+        }
+
+        .carta-memoria.revelada {
+            background-color: #444;
+        }
+
+        .carta-memoria.encontrada {
+            background-color: #2e7d32;
+            cursor: default;
+        }
+    </style>
 </head>
 
 <body>
-	<h1>Escolha uma calculadora</h1>
-	<a href="calculadora.html" class="btn">Calculadora estilosa</a>
-	<a href="calculadora/index.html" class="btn">Calculadora com tabuada</a>
-	<a href="https://github.com/EvertonAvelino/LuisAOAvelino/" class="btn">Acesse meus codigos</a>
+
+    <h1>🎮 CENTRAL DE JOGOS ⚽</h1>
+    <p class="subtitulo">Sua coleção interativa de minijogos</p>
+
+    <div class="container-jogos">
+
+        <!-- JOGO 1: ADIVINHAÇÃO DE NÚMEROS -->
+        <div class="jogo">
+            <h2 class="titulo">🔢 Adivinhação de Número</h2>
+            <p class="descricao">Adivinhe o número secreto entre 1 e 100!</p>
+
+            <div>
+                <input type="number" id="chute" placeholder="Número" min="1" max="100">
+                <br>
+                <button onclick="verificarChute()">Adivinhar</button>
+            </div>
+
+            <div class="msg-resultado" id="mensagemAdivinhacao">Qual é o seu palpite?</div>
+            <div id="tentativas" style="font-size: 0.9rem; color: #aaa; height: 20px;"></div>
+
+            <button class="btn-reset" onclick="novoJogoNumero()">🔄 Novo jogo</button>
+        </div>
+
+        <!-- JOGO 2: FORCA (FUTEBOL) -->
+        <div class="jogo">
+            <h2 class="titulo">⚽ Jogo da Forca</h2>
+            <p class="descricao">Descubra o jogador de futebol! Vidas: <strong id="vidas" style="color: #ff5252;">10</strong></p>
+
+            <div id="palavra">_ _ _ _</div>
+            <p id="dicaForca" style="font-size: 0.85rem; color: #bbb; min-height: 40px; margin-bottom: 10px;"></p>
+
+            <div id="letras"></div>
+
+            <div class="msg-resultado" id="mensagemForca"></div>
+
+            <button class="btn-reset" onclick="novoJogoForca()">🔄 Novo Jogador</button>
+        </div>
+
+        <!-- JOGO 3: JOGO DA VELHA -->
+        <div class="jogo">
+            <h2 class="titulo">❌ Jogo da Velha ⭕</h2>
+            <p class="descricao">Desafie um amigo localmente!</p>
+
+            <div class="tabuleiro-velha" id="tabuleiroVelha">
+                <div class="celula-velha" onclick="jogarVelha(0)"></div>
+                <div class="celula-velha" onclick="jogarVelha(1)"></div>
+                <div class="celula-velha" onclick="jogarVelha(2)"></div>
+                <div class="celula-velha" onclick="jogarVelha(3)"></div>
+                <div class="celula-velha" onclick="jogarVelha(4)"></div>
+                <div class="celula-velha" onclick="jogarVelha(5)"></div>
+                <div class="celula-velha" onclick="jogarVelha(6)"></div>
+                <div class="celula-velha" onclick="jogarVelha(7)"></div>
+                <div class="celula-velha" onclick="jogarVelha(8)"></div>
+            </div>
+
+            <div class="msg-resultado" id="mensagemVelha">Vez do jogador: X</div>
+
+            <button class="btn-reset" onclick="novoJogoVelha()">🔄 Reiniciar Partida</button>
+        </div>
+
+        <!-- JOGO 4: PEDRA, PAPEL E TESOURA -->
+        <div class="jogo">
+            <h2 class="titulo">✂️ Jokenpô</h2>
+            <p class="descricao">Escolha sua jogada contra o computador!</p>
+
+            <div class="botoes-jokenpo">
+                <button class="btn-jokenpo" onclick="jogarJokenpo('pedra')" title="Pedra">✊</button>
+                <button class="btn-jokenpo" onclick="jogarJokenpo('papel')" title="Papel">✋</button>
+                <button class="btn-jokenpo" onclick="jogarJokenpo('tesoura')" title="Tesoura">✌️</button>
+            </div>
+
+            <div class="msg-resultado" id="mensagemJokenpo">Escolha uma opção acima!</div>
+
+            <div class="placar-jokenpo">
+                <span>Você: <strong id="placarVoce">0</strong></span>
+                <span>CPU: <strong id="placarCpu">0</strong></span>
+            </div>
+
+            <button class="btn-reset" onclick="zerarJokenpo()">🔄 Zerar Placar</button>
+        </div>
+
+        <!-- JOGO 5: JOGO DA MEMÓRIA -->
+        <div class="jogo">
+            <h2 class="titulo">🧠 Jogo da Memória</h2>
+            <p class="descricao">Encontre todos os pares de emojis!</p>
+
+            <div class="tabuleiro-memoria" id="tabuleiroMemoria"></div>
+
+            <div class="msg-resultado" id="mensagemMemoria">Pares encontrados: 0 / 4</div>
+
+            <button class="btn-reset" onclick="novoJogoMemoria()">🔄 Reiniciar Tabuleiro</button>
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================
+        // 1. JOGO DE ADIVINHAÇÃO DE NÚMEROS
+        // ============================================
+        let numeroSecreto = Math.floor(Math.random() * 100) + 1;
+        let numeroTentativas = 0;
+
+        function verificarChute() {
+            const inputChute = document.getElementById("chute");
+            const chute = Number(inputChute.value);
+            const mensagem = document.getElementById("mensagemAdivinhacao");
+            const tentativasEl = document.getElementById("tentativas");
+
+            if (!chute || chute < 1 || chute > 100) {
+                mensagem.textContent = "⚠️ Digite um número válido de 1 a 100!";
+                return;
+            }
+
+            numeroTentativas++;
+
+            if (chute < numeroSecreto) {
+                mensagem.textContent = "📈 O número secreto é MAIOR!";
+            } else if (chute > numeroSecreto) {
+                mensagem.textContent = "📉 O número secreto é MENOR!";
+            } else {
+                mensagem.textContent = "🎉 PARABÉNS! Você acertou!";
+                tentativasEl.textContent = `Acertou em ${numeroTentativas} tentativa(s)!`;
+            }
+        }
+
+        function novoJogoNumero() {
+            numeroSecreto = Math.floor(Math.random() * 100) + 1;
+            numeroTentativas = 0;
+            document.getElementById("chute").value = "";
+            document.getElementById("mensagemAdivinhacao").textContent = "🎯 Novo número escolhido!";
+            document.getElementById("tentativas").textContent = "";
+        }
+
+        // ============================================
+        // 2. JOGO DA FORCA (EXPANDIDO)
+        // ============================================
+        const jogadores = [
+            { nome: "neymar", dica: "🇧🇷 Brasileiro, famoso por jogar no Santos, Barcelona e PSG." },
+            { nome: "garrincha", dica: "🇧🇷 Brasileiro, campeão da Copa do Mundo de 1958." },
+            { nome: "ronaldo", dica: "🇧🇷 Brasileiro, conhecido como Fenômeno." },
+            { nome: "cristiano", dica: "🇵🇹 Português, conhecido como CR7 e pela comemoraçao" },
+            { nome: "mbappe", dica: "🇫🇷 Francês, campeão da Copa do Mundo de 2018." },
+            { nome: "vinijr", dica: "🇧🇷 Brasileiro, atacante do Real Madrid." },
+            { nome: "pele", dica: "🇧🇷 O Rei do Futebol, único tricampeão mundial." },
+            { nome: "maradona", dica: "🇦🇷 Argentino, famoso pela 'Mão de Deus' na Copa de 86." },
+            { nome: "ronaldinho", dica: "🇧🇷 Bruxo do futebol, famoso pelo drible e alegria." },
+            { nome: "zidane", dica: "🇫🇷 Francês, campeão do mundo em 1998." },
+            { nome: "haaland", dica: "🇳🇴 Norueguês, centroavante goleador do Manchester City ." },
+            { nome: "salah", dica: "🇪🇬 Egípcio, ídolo e atacante do Liverpool." },
+            { nome: "kaka", dica: "🇧🇷 Brasileiro, último a vencer a Bola de Ouro antes de Messi/CR7." },
+            { nome: "romario", dica: "🇧🇷 Baixinho, decisivo na Copa do Mundo de 1994." },
+            { nome: "rivaldo", dica: "🇧🇷 Canhotinha de ouro na Copa de 2002." },
+            { nome: "modric", dica: "🇭🇷 Croata, maestro do meio-campo e Bola de Ouro em 2018." },
+            { nome: "benzema", dica: "🇫🇷 Francês, atacante vencedor da Bola de Ouro em 2022." },
+            { nome: "debruyne", dica: "🇧🇪 Belga, garçom e meio-campista genial." },
+            { nome: "endrick", dica: "🇧🇷 Jovem revelação do futebol brasileiro." },
+            { nome: "bellingham", dica: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Jovem astro inglês do Real Madrid." }
+        ];
+
+        let jogadorSecreto = {};
+        let letrasCorretas = [];
+        let letrasErradas = [];
+        let vidas = 10;
+
+        function novoJogoForca() {
+            const numeroAleatorio = Math.floor(Math.random() * jogadores.length);
+            jogadorSecreto = jogadores[numeroAleatorio];
+            letrasCorretas = [];
+            letrasErradas = [];
+            vidas = 10;
+
+            document.getElementById("vidas").textContent = vidas;
+            document.getElementById("mensagemForca").textContent = "";
+            document.getElementById("dicaForca").textContent = "💡 " + jogadorSecreto.dica;
+
+            criarBotoesLetras();
+            mostrarPalavra();
+        }
+
+        function mostrarPalavra() {
+            let resultado = "";
+            for (let letra of jogadorSecreto.nome) {
+                if (letrasCorretas.includes(letra)) {
+                    resultado += letra.toUpperCase() + " ";
+                } else {
+                    resultado += "_ ";
+                }
+            }
+
+            document.getElementById("palavra").textContent = resultado;
+
+            let ganhou = true;
+            for (let letra of jogadorSecreto.nome) {
+                if (!letrasCorretas.includes(letra)) {
+                    ganhou = false;
+                    break;
+                }
+            }
+
+            if (ganhou) {
+                document.getElementById("mensagemForca").textContent = "🎉 PARABÉNS! Você acertou!";
+                bloquearBotoesForca();
+            }
+        }
+
+        function escolherLetra(letra, botao) {
+            botao.disabled = true;
+
+            if (jogadorSecreto.nome.includes(letra)) {
+                letrasCorretas.push(letra);
+                botao.style.backgroundColor = "#2e7d32";
+                mostrarPalavra();
+            } else {
+                letrasErradas.push(letra);
+                vidas--;
+                botao.style.backgroundColor = "#c62828";
+                document.getElementById("vidas").textContent = vidas;
+
+                if (vidas <= 0) {
+                    document.getElementById("mensagemForca").textContent = "💀 Fim de jogo! O jogador era: " + jogadorSecreto.nome.toUpperCase();
+                    bloquearBotoesForca();
+                }
+            }
+        }
+
+        function criarBotoesLetras() {
+            const area = document.getElementById("letras");
+            area.innerHTML = "";
+            const alfabeto = "abcdefghijklmnopqrstuvwxyz";
+
+            for (let letra of alfabeto) {
+                const botao = document.createElement("button");
+                botao.textContent = letra.toUpperCase();
+                botao.className = "letra";
+                botao.onclick = function () {
+                    escolherLetra(letra, botao);
+                };
+                area.appendChild(botao);
+            }
+        }
+
+        function bloquearBotoesForca() {
+            const botoes = document.querySelectorAll(".letra");
+            botoes.forEach(b => b.disabled = true);
+        }
+
+        // ============================================
+        // 3. JOGO DA VELHA
+        // ============================================
+        let tabuleiroVelhaState = ["", "", "", "", "", "", "", "", ""];
+        let jogadorAtualVelha = "X";
+        let jogoVelhaAtivo = true;
+
+        const combinacoesVitoria = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function jogarVelha(index) {
+            if (tabuleiroVelhaState[index] !== "" || !jogoVelhaAtivo) return;
+
+            tabuleiroVelhaState[index] = jogadorAtualVelha;
+            const celulas = document.querySelectorAll(".celula-velha");
+            celulas[index].textContent = jogadorAtualVelha;
+            celulas[index].style.color = jogadorAtualVelha === "X" ? "#00f2fe" : "#ff5252";
+
+            if (checarVitoriaVelha()) {
+                document.getElementById("mensagemVelha").textContent = `🎉 Jogador ${jogadorAtualVelha} Venceu!`;
+                jogoVelhaAtivo = false;
+                return;
+            }
+
+            if (!tabuleiroVelhaState.includes("")) {
+                document.getElementById("mensagemVelha").textContent = "🤝 Empate!";
+                jogoVelhaAtivo = false;
+                return;
+            }
+
+            jogadorAtualVelha = jogadorAtualVelha === "X" ? "O" : "X";
+            document.getElementById("mensagemVelha").textContent = `Vez do jogador: ${jogadorAtualVelha}`;
+        }
+
+        function checarVitoriaVelha() {
+            return combinacoesVitoria.some(comb => {
+                return comb.every(i => tabuleiroVelhaState[i] === jogadorAtualVelha);
+            });
+        }
+
+        function novoJogoVelha() {
+            tabuleiroVelhaState = ["", "", "", "", "", "", "", "", ""];
+            jogadorAtualVelha = "X";
+            jogoVelhaAtivo = true;
+
+            const celulas = document.querySelectorAll(".celula-velha");
+            celulas.forEach(c => {
+                c.textContent = "";
+            });
+            document.getElementById("mensagemVelha").textContent = "Vez do jogador: X";
+        }
+
+        // ============================================
+        // 4. JOKENPÔ (PEDRA, PAPEL E TESOURA)
+        // ============================================
+        let vitoriasVoce = 0;
+        let vitoriasCpu = 0;
+
+        function jogarJokenpo(escolhaVoce) {
+            const opcoes = ["pedra", "papel", "tesoura"];
+            const icones = { pedra: "✊", papel: "✋", tesoura: "✌️" };
+            const escolhaCpu = opcoes[Math.floor(Math.random() * 3)];
+
+            const msgEl = document.getElementById("mensagemJokenpo");
+
+            if (escolhaVoce === escolhaCpu) {
+                msgEl.textContent = `Empate! Ambos escolheram ${icones[escolhaVoce]}`;
+            } else if (
+                (escolhaVoce === "pedra" && escolhaCpu === "tesoura") ||
+                (escolhaVoce === "papel" && escolhaCpu === "pedra") ||
+                (escolhaVoce === "tesoura" && escolhaCpu === "papel")
+            ) {
+                vitoriasVoce++;
+                msgEl.textContent = `Você ganhou! ${icones[escolhaVoce]} vence ${icones[escolhaCpu]}`;
+            } else {
+                vitoriasCpu++;
+                msgEl.textContent = `CPU ganhou! ${icones[escolhaCpu]} vence ${icones[escolhaVoce]}`;
+            }
+
+            document.getElementById("placarVoce").textContent = vitoriasVoce;
+            document.getElementById("placarCpu").textContent = vitoriasCpu;
+        }
+
+        function zerarJokenpo() {
+            vitoriasVoce = 0;
+            vitoriasCpu = 0;
+            document.getElementById("placarVoce").textContent = "0";
+            document.getElementById("placarCpu").textContent = "0";
+            document.getElementById("mensagemJokenpo").textContent = "Placar zerado! Faça sua escolha.";
+        }
+
+        // ============================================
+        // 5. JOGO DA MEMÓRIA
+        // ============================================
+        const simbolosMemoria = ["⚽", "🏀", "🎮", "🏆", "⚽", "🏀", "🎮", "🏆"];
+        let cartasMemoria = [];
+        let cartasViradas = [];
+        let paresEncontrados = 0;
+        let bloqueandoTabuleiroMemoria = false;
+
+        function novoJogoMemoria() {
+            const container = document.getElementById("tabuleiroMemoria");
+            container.innerHTML = "";
+            cartasViradas = [];
+            paresEncontrados = 0;
+            bloqueandoTabuleiroMemoria = false;
+            document.getElementById("mensagemMemoria").textContent = "Pares encontrados: 0 / 4";
+
+            // Embaralhar
+            cartasMemoria = [...simbolosMemoria].sort(() => Math.random() - 0.5);
+
+            cartasMemoria.forEach((simbolo, index) => {
+                const carta = document.createElement("div");
+                carta.className = "carta-memoria";
+                carta.dataset.index = index;
+                carta.dataset.simbolo = simbolo;
+                carta.onclick = () => virarCartaMemoria(carta);
+                container.appendChild(carta);
+            });
+        }
+
+        function virarCartaMemoria(carta) {
+            if (bloqueandoTabuleiroMemoria || carta.classList.contains("revelada") || carta.classList.contains("encontrada")) return;
+
+            carta.textContent = carta.dataset.simbolo;
+            carta.classList.add("revelada");
+            cartasViradas.push(carta);
+
+            if (cartasViradas.length === 2) {
+                bloqueandoTabuleiroMemoria = true;
+                const [c1, c2] = cartasViradas;
+
+                if (c1.dataset.simbolo === c2.dataset.simbolo) {
+                    c1.classList.add("encontrada");
+                    c2.classList.add("encontrada");
+                    paresEncontrados++;
+                    document.getElementById("mensagemMemoria").textContent = `Pares encontrados: ${paresEncontrados} / 4`;
+                    cartasViradas = [];
+                    bloqueandoTabuleiroMemoria = false;
+
+                    if (paresEncontrados === 4) {
+                        document.getElementById("mensagemMemoria").textContent = "🎉 Parabéns! Encontrou todos!";
+                    }
+                } else {
+                    setTimeout(() => {
+                        c1.textContent = "";
+                        c2.textContent = "";
+                        c1.classList.remove("revelada");
+                        c2.classList.remove("revelada");
+                        cartasViradas = [];
+                        bloqueandoTabuleiroMemoria = false;
+                    }, 800);
+                }
+            }
+        }
+
+        // ============================================
+        // INICIALIZAÇÃO DOS JOGOS NA CARGA DA PÁGINA
+        // ============================================
+        window.onload = function () {
+            novoJogoForca();
+            novoJogoVelha();
+            novoJogoMemoria();
+        };
+    </script>
 </body>
 
 </html>
